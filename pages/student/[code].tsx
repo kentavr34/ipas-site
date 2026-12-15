@@ -35,10 +35,15 @@ export default function StudentPage() {
       .then(r => r.json())
       .then(b => {
         if (!b.ok) throw new Error(b.error);
+        // Один человек = одна страница: любой его код (старый или новый)
+        // переводит на страницу с основным кодом.
+        if (b.data && b.data.student_code && String(b.data.student_code) !== String(code)) {
+          router.replace(`/student/${b.data.student_code}`);
+        }
         setProfile(b.data);
       })
       .catch(e => setError(e.message));
-  }, [code]);
+  }, [code, router]);
 
   if (profile === undefined && !error) {
     return <Layout title="Loading…"><div className="container-p py-20 text-center text-fg-muted">Loading student profile…</div></Layout>;

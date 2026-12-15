@@ -104,6 +104,9 @@ function StudentProfileFallback({ code }: { code: string }) {
       .then(r => r.json())
       .then(b => {
         if (!b.ok) throw new Error(b.error);
+        if (b.data && b.data.student_code && String(b.data.student_code) !== String(code)) {
+          window.history.replaceState(null, '', `/student/${b.data.student_code}`);
+        }
         setProfile(b.data);
       })
       .catch(e => setError(e.message));
