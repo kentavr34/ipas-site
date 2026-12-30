@@ -1,12 +1,16 @@
 import Link from 'next/link';
 import {
   ArrowRight, ShieldCheck, GraduationCap, Users, Video,
-  CalendarDays, Heart, BookOpen, Globe2, Download, DollarSign,
-  PlayCircle,
+  CalendarDays, ExternalLink, Heart, BookOpen, Globe2, Download, DollarSign,
+  Newspaper,
 } from 'lucide-react';
 import { Layout } from '../components/Layout';
 import { CertSearch } from '../components/CertSearch';
+import { EventRow } from '../components/EventRow';
 import { HOMEPAGE } from '../data/homepage';
+import { EVENTS } from '../data/events';
+import { NEWS } from '../data/news';
+import { dateRange, useUpcoming } from '../lib/events';
 
 // basePath prefix для /public-ассетов (favicon, фоновые фото).
 // Пусто в проде на своём домене, '/ipas-site' на github.io.
@@ -41,6 +45,12 @@ const nfUSD = new Intl.NumberFormat('en-US', {
 });
 
 export default function Home() {
+  const events = useUpcoming(EVENTS);
+  // Крупное объявление — ближайший предстоящий конгресс из отмеченных
+  const featured = events.find(e => e.featured);
+  const conferences = events.filter(e => e.kind !== 'session' && e !== featured);
+  const sessions = events.filter(e => e.kind === 'session').slice(0, 4);
+
   return (
     <Layout description="IPAS — International Psychotherapy Association. Certificate programmes, membership and resources for psychotherapy professionals.">
       {/* ─── HERO — панорамное фото конференции во всю ширину ──── */}
@@ -54,18 +64,18 @@ export default function Home() {
         {/* Лёгкий navy-оверлей поверх фото — чтобы текст читался */}
         <div
           className="pointer-events-none absolute inset-0
-                     bg-gradient-to-b from-brand-navy/40 via-brand-navy/55 to-surface"
+                     bg-gradient-to-b from-brand-navy/80 via-brand-navy/70 to-surface"
           aria-hidden
         />
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-[600px]
-                     bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.22),transparent_65%)]"
+                     bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.10),transparent_65%)]"
           aria-hidden
         />
 
         <div className="container-p relative py-14 text-center sm:py-20 lg:py-28">
           <div className="mx-auto inline-flex items-center gap-2 rounded-full border
-                          border-brand-gold/30 bg-brand-gold/5 px-3 py-1
+                          border-brand-gold/50 bg-brand-navy/70 px-3 py-1
                           text-[10px] uppercase tracking-[0.15em] text-brand-gold
                           sm:px-4 sm:py-1.5 sm:text-xs">
             <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-brand-gold" />
@@ -108,59 +118,76 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ─── FEATURED EVENT — April 2026 Conference ─────────────── */}
-      <section className="container-p py-10 sm:py-14">
-        <a
-          href={HOMEPAGE.featured_event.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group relative block overflow-hidden rounded-2xl
-                     border border-brand-gold/40 shadow-glow
-                     transition hover:border-brand-gold"
-        >
-          {/* Фоновое фото + золотой градиент */}
-          <div
-            className="absolute inset-0 bg-cover bg-center transition
-                       duration-700 group-hover:scale-105"
-            style={{ backgroundImage: `url('${asset(HOMEPAGE.featured_event.image)}')` }}
-            aria-hidden
-          />
-          <div
-            className="absolute inset-0
-                       bg-gradient-to-r from-brand-navy/95 via-brand-navy/70 to-brand-navy/20"
-            aria-hidden
-          />
-
-          <div className="relative grid gap-6 p-8 sm:p-12 md:grid-cols-[1fr_auto] md:items-end">
-            <div className="max-w-2xl text-brand-cream">
-              <div className="inline-flex items-center gap-2 rounded-full
-                              border border-brand-gold/60 bg-brand-gold/15 px-3 py-1
-                              text-[10px] uppercase tracking-widest text-brand-gold2">
-                <CalendarDays size={12} /> Featured · {HOMEPAGE.featured_event.date}
-              </div>
-              <h2 className="mt-4 font-display text-3xl leading-tight sm:text-4xl md:text-5xl">
-                {HOMEPAGE.featured_event.title}
-              </h2>
-              <p className="mt-3 text-base text-brand-cream/80 sm:text-lg">
-                {HOMEPAGE.featured_event.subtitle}
-              </p>
-              {HOMEPAGE.featured_event.speaker && (
-                <p className="mt-1 text-sm text-brand-gold2">
-                  {HOMEPAGE.featured_event.speaker}
-                </p>
-              )}
+      {/* ─── FEATURED EVENT — ближайший конгресс ─────────────── */}
+      {featured && (
+        <section className="container-p py-10 sm:py-14">
+          <div className="rounded-2xl border border-brand-gold/40 bg-brand-navy
+                          p-6 text-brand-cream shadow-glow sm:p-12">
+            <div className="inline-flex items-center gap-2 rounded-full
+                            border border-brand-gold/60 bg-brand-gold/15 px-3 py-1
+                            text-[10px] uppercase tracking-widest text-brand-gold2">
+              <CalendarDays size={12} /> {dateRange(featured.starts_at, featured.ends_at)}
             </div>
-            <div className="md:text-right">
-              <span className="inline-flex items-center gap-2 rounded-md
-                               bg-brand-gold px-5 py-3 text-sm font-medium
-                               text-brand-ink shadow-glow
-                               transition group-hover:translate-y-[-2px]">
-                View conference details <ArrowRight size={16} />
-              </span>
+            <h2 className="mt-4 font-display text-3xl leading-tight sm:text-4xl md:text-5xl">
+              {featured.title}
+            </h2>
+            <p className="mt-3 text-sm font-medium text-brand-gold2 sm:text-base">
+              {featured.location}
+            </p>
+            <p className="mt-3 max-w-3xl text-base text-brand-cream/80">
+              {featured.description}
+            </p>
+            <p className="mt-3 text-sm text-brand-cream/70">
+              Organised by {featured.organiser}
+            </p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <a
+                href={featured.register_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary justify-center"
+              >
+                {featured.link_label || 'Register on the official site'} <ExternalLink size={14} />
+              </a>
+              <a
+                href={featured.source_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-ghost justify-center"
+              >
+                Congress details <ExternalLink size={14} />
+              </a>
             </div>
           </div>
-        </a>
-      </section>
+        </section>
+      )}
+
+      {/* ─── EVENTS 2027 ─────────────────────────────────────── */}
+      {(conferences.length > 0 || sessions.length > 0) && (
+        <section className="container-p pb-6 sm:pb-10">
+          <h2 className="font-display text-3xl sm:text-4xl">Events in 2027</h2>
+          <p className="mt-2 max-w-2xl text-sm text-fg-muted">
+            Each entry names its organiser; registration takes place on the
+            organiser&apos;s website.
+          </p>
+          <div className="mt-6 space-y-3">
+            {conferences.map(e => <EventRow key={e.id} event={e} />)}
+          </div>
+          {sessions.length > 0 && (
+            <>
+              <h3 className="mt-8 font-display text-2xl text-brand-gold">
+                Next online seminars
+              </h3>
+              <div className="mt-4 space-y-3">
+                {sessions.map(e => <EventRow key={e.id} event={e} />)}
+              </div>
+            </>
+          )}
+          <Link href="/events" className="btn-ghost mt-6 w-full justify-center sm:w-auto">
+            All events <ArrowRight size={16} />
+          </Link>
+        </section>
+      )}
 
       {/* ─── HIGHLIGHTS ───────────────────────────────────────── */}
       <section className="container-p py-8 sm:py-12">
@@ -182,58 +209,27 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ─── LEARNING — 3 видео + фото ────────────────────────── */}
-      <section className="relative overflow-hidden py-14 sm:py-20">
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-10"
-          style={{ backgroundImage: `url('${asset(HOMEPAGE.learning.image)}')` }}
-          aria-hidden
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-b from-transparent via-surface/80 to-transparent"
-          aria-hidden
-        />
-
-        <div className="container-p relative">
-          <div className="mx-auto max-w-3xl text-center">
-            <div className="inline-flex items-center gap-2 rounded-full
-                            border border-brand-gold/30 bg-brand-gold/5 px-3 py-1
-                            text-[10px] uppercase tracking-widest text-brand-gold">
-              <Video size={12} /> Learning
-            </div>
-            <h2 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl text-balance">
-              Open video lessons
-            </h2>
-            <p className="mt-4 text-fg-muted text-balance">
-              {HOMEPAGE.learning.intro}
-            </p>
-          </div>
-
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
-            {HOMEPAGE.learning.videos.map((v, i) => (
-              <a
-                key={i}
-                href={v.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col rounded-xl border border-brand-gold/20
-                           bg-surface-muted p-5 transition
-                           hover:border-brand-gold/60 hover:shadow-glow"
-              >
-                <PlayCircle
-                  size={36}
-                  className="text-brand-gold transition group-hover:scale-110"
-                />
-                <h3 className="mt-4 font-display text-lg leading-snug">
-                  {v.title}
-                </h3>
-                <span className="mt-auto pt-4 inline-flex items-center gap-1
-                                 text-[10px] uppercase tracking-widest text-brand-gold">
-                  Watch <ArrowRight size={12} />
-                </span>
-              </a>
-            ))}
-          </div>
+      {/* ─── ANNOUNCEMENTS ───────────────────────────────────── */}
+      <section className="container-p py-10 sm:py-14">
+        <div className="inline-flex items-center gap-2 rounded-full
+                        border border-brand-gold/30 bg-brand-gold/5 px-3 py-1
+                        text-[10px] uppercase tracking-widest text-brand-gold">
+          <Newspaper size={12} /> News
+        </div>
+        <h2 className="mt-3 font-display text-3xl sm:text-4xl">Latest announcements</h2>
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          {NEWS.map(n => (
+            <Link key={n.slug} href={`/news/${n.slug}`} className="card group flex flex-col">
+              <h3 className="font-display text-xl leading-snug group-hover:text-brand-gold">
+                {n.title}
+              </h3>
+              <p className="mt-2 text-sm text-fg-muted">{n.excerpt}</p>
+              <span className="mt-auto inline-flex items-center gap-1 pt-4 text-xs
+                               uppercase tracking-widest text-brand-gold">
+                Read <ArrowRight size={12} />
+              </span>
+            </Link>
+          ))}
         </div>
       </section>
 

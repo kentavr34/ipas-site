@@ -149,6 +149,7 @@ export default function StudentPage() {
                           <span>·</span>
                           <span>{issue}</span>
                           {c.teacher && (<><span>·</span><span>Teacher: {c.teacher}</span></>)}
+                          {c.language && (<><span>·</span><span>{c.language.replace(/^in /i, 'In ')}</span></>)}
                         </div>
                       </div>
                       <span className={isValid ? 'badge-valid' : 'badge-revoked'}>

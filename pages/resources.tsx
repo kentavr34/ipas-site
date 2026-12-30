@@ -25,7 +25,7 @@ const RESOURCES: Resource[] = [
     title: 'Master Speaker Series',
     description:
       'Monthly live videoconferences with internationally renowned psychoanalysts and psychotherapists. CE credits available.',
-    href: 'https://theipi.org/clinical-training/2025-2026-master-speaker-series/',
+    href: 'https://theipi.org/clinical-training/2026-2027-master-speaker-series/',
     source: 'IPI',
     external: true,
   },

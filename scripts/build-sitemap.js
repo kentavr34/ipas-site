@@ -22,7 +22,14 @@ const staticRoutes = [
 ];
 const dynamic = slugs.map(s => `/programs/${s}`);
 
-const all = [...staticRoutes, ...dynamic];
+const newsTs = fs.readFileSync(
+  path.join(__dirname, '..', 'data', 'news.ts'),
+  'utf8',
+);
+const news = Array.from(newsTs.matchAll(/slug:\s*'([a-z0-9-]+)'/g))
+  .map(m => `/news/${m[1]}`);
+
+const all = [...staticRoutes, ...dynamic, ...news];
 const today = new Date().toISOString().slice(0, 10);
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>

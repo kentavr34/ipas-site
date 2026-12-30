@@ -1,48 +1,25 @@
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/router';
+import type { GetStaticPaths, GetStaticProps } from 'next';
 import Link from 'next/link';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { format } from 'date-fns';
 import { Layout } from '../../components/Layout';
-import { api } from '../../lib/api';
+import { NEWS } from '../../data/news';
 import type { NewsPost } from '../../lib/types';
 
-export default function PostPage() {
-  const router = useRouter();
-  const { slug } = router.query;
-  const [post, setPost] = useState<NewsPost | null | undefined>(undefined);
-  const [error, setError] = useState<string | null>(null);
+export const getStaticPaths: GetStaticPaths = () => ({
+  paths: NEWS.map(p => ({ params: { slug: p.slug } })),
+  fallback: false,
+});
 
-  useEffect(() => {
-    if (!slug || typeof slug !== 'string') return;
-    api.post(slug).then(setPost).catch(e => setError(e.message));
-  }, [slug]);
+export const getStaticProps: GetStaticProps = ({ params }) => ({
+  props: { post: NEWS.find(p => p.slug === params?.slug) },
+});
 
-  if (post === undefined && !error) {
-    return (
-      <Layout title="Loading">
-        <div className="container-p py-20 flex items-center justify-center gap-2 text-fg-muted">
-          <Loader2 size={16} className="animate-spin" /> Loading…
-        </div>
-      </Layout>
-    );
-  }
-
-  if (error || post === null) {
-    return (
-      <Layout title="Not found">
-        <div className="container-p py-20 text-center">
-          <h1 className="font-display text-3xl">Post not found</h1>
-          <Link href="/news" className="btn-ghost mt-6 justify-center">
-            <ArrowLeft size={14} /> Back to news
-          </Link>
-        </div>
-      </Layout>
-    );
-  }
+export default function PostPage({ post }: { post: NewsPost }) {
+  const BP = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
   return (
-    <Layout title={post!.title} description={post!.excerpt}>
+    <Layout title={post.title} description={post.excerpt}>
       <article className="container-p py-10 sm:py-14">
         <Link
           href="/news"
@@ -53,17 +30,19 @@ export default function PostPage() {
         </Link>
         <header className="mt-4 max-w-3xl">
           <div className="text-[10px] uppercase tracking-widest text-brand-gold">
-            {post!.published_at && format(new Date(post!.published_at), 'd MMMM yyyy')}
+            {post.published_at && format(new Date(post.published_at), 'd MMMM yyyy')}
           </div>
-          <h1 className="mt-2 font-display text-3xl sm:text-5xl">{post!.title}</h1>
+          <h1 className="mt-2 font-display text-3xl sm:text-5xl">{post.title}</h1>
         </header>
 
         <hr className="gold" />
 
         <div
-          className="prose prose-invert max-w-3xl
+          className="prose max-w-3xl dark:prose-invert prose-p:text-fg
                      prose-headings:font-display prose-a:text-brand-gold"
-          dangerouslySetInnerHTML={{ __html: markdownToHtml(post!.content || '') }}
+          dangerouslySetInnerHTML={{
+            __html: markdownToHtml(post.content || '').replace(/href="\//g, `href="${BP}/`),
+          }}
         />
       </article>
     </Layout>

@@ -1,19 +1,9 @@
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Layout } from '../../components/Layout';
-import { api } from '../../lib/api';
-import type { NewsPost } from '../../lib/types';
+import { NEWS } from '../../data/news';
 
 export default function NewsList() {
-  const [posts, setPosts] = useState<NewsPost[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    api.posts().then(setPosts).catch(e => setError(e.message));
-  }, []);
-
   return (
     <Layout
       title="News"
@@ -32,18 +22,9 @@ export default function NewsList() {
         </div>
 
         <div className="mt-10 space-y-4">
-          {posts === null && !error && (
-            <div className="flex items-center gap-2 text-sm text-fg-muted">
-              <Loader2 size={16} className="animate-spin" /> Loading posts…
-            </div>
-          )}
-          {error && <p className="text-sm text-red-400">{error}</p>}
-          {posts && posts.length === 0 && (
-            <p className="text-fg-muted">No posts published yet.</p>
-          )}
-          {posts?.map(p => (
+          {NEWS.map(p => (
             <Link
-              key={p.id}
+              key={p.slug}
               href={`/news/${p.slug}`}
               className="card group block"
             >
